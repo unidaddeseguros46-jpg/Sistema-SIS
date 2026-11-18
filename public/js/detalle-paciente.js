@@ -128,7 +128,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             "Observación",
           ];
 
-    // Detectar servicio actual del evento
     let servicioActual = w ? w.servicio || "UVI" : "UVI";
     if (ev.detalle && ev.detalle.includes("Ingreso al servicio de ")) {
       servicioActual = ev.detalle.replace("Ingreso al servicio de ", "").trim();
@@ -217,7 +216,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         btnGuardar.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Guardando...';
 
         if (isIngreso) {
-          // 1. Actualizar hospitalizaciones (fecha y servicio)
           const { error: errHosp } = await e
             .from("hospitalizaciones")
             .update({
@@ -228,7 +226,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
           if (errHosp) throw errHosp;
 
-          // 2. Actualizar el evento inicial en historial_eventos
           const { error: errEv } = await e
             .from("historial_eventos")
             .update({
@@ -239,7 +236,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
           if (errEv) throw errEv;
 
-          // 3. Si no hay otros cambios de servicio posteriores, actualizar el servicio del paciente
           const eventosPosteriores = (await A(ev.hospitalizacion_id)) || [];
           const tienePasesPosteriores = eventosPosteriores.some(
             (item) => item.id !== ev.id && item.tipo_evento === "Cambio de Servicio"
@@ -249,7 +245,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             await e.from("pacientes").update({ servicio: nuevoServicio }).eq("id", _);
           }
         } else {
-          // Si es un cambio de servicio
           const { error: errEv } = await e
             .from("historial_eventos")
             .update({
@@ -265,7 +260,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.showSystemTooltip &&
           window.showSystemTooltip("Registro actualizado correctamente");
 
-        await J(); // Recalcula todo automáticamente
+        await J();
       } catch (err) {
         console.error("Error al actualizar:", err);
         window.showSystemTooltip &&
@@ -357,7 +352,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         </div>
       `;
 
-      // 1. EDITAR FECHA Y SERVICIO (Abre el modal integrado)
       const btnEdit = item.querySelector(".btn-action-edit-fecha");
       if (btnEdit) {
         btnEdit.addEventListener("click", (eClick) => {
@@ -366,7 +360,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
       }
 
-      // 2. ELIMINAR EVENTO O ANULAR INGRESO
       const btnDel = item.querySelector(".btn-action-delete-event");
       if (btnDel) {
         btnDel.addEventListener("click", async (eClick) => {
@@ -409,7 +402,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
               if (errDel) throw errDel;
 
-              // Revertir servicio si eliminó un Cambio de Servicio
               if (ev.tipo_evento === "Cambio de Servicio" && w) {
                 const eventosRestantes = (await A(w.id)) || [];
                 let ultimoServicio = w.servicio || "UVI";
@@ -520,13 +512,25 @@ document.addEventListener("DOMContentLoaded", async () => {
               if (o) {
                 const t =
                     n.length > 0 ? n[n.length - 1].tipo_evento : "none",
-                  a = E[E.length - 1];
-                !e.activa && n.length > 0 && "Alta" === t && e.id === a.id
+                  a = E[E.length - 1],
+                  esCierreRevertible = "Alta" === t || "REFERIDO" === t;
+                !e.activa && n.length > 0 && esCierreRevertible && !w && e.id === a.id
                   ? ((o.style.display = "inline-flex"),
                     (document.getElementById(
                       "btn-revertir-alta"
                     ).dataset.hospId = e.id))
                   : (o.style.display = "none");
+
+                if (!e.activa && esCierreRevertible && w && w.id !== e.id) {
+                  const tlCont = document.getElementById("folder-detail-timeline");
+                  if (tlCont) {
+                    const aviso = document.createElement("div");
+                    aviso.style.cssText =
+                      "margin-top: 12px; padding: 10px 14px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; color: #92400e; font-size: 12px; display: flex; align-items: center; gap: 8px;";
+                    aviso.innerHTML = `<i class="fa-solid fa-circle-info" style="color:#d97706;"></i> <span>Para anular este cierre y reabrir el <strong>Registro #${e.numero_registro}</strong>, primero elimine el <strong>Registro #${w.numero_registro}</strong> (Abierto) usando su botón rojo <i class="fa-solid fa-trash-can"></i>.</span>`;
+                    tlCont.appendChild(aviso);
+                  }
+                }
               }
             })(t)
           ),
@@ -792,7 +796,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       "prev" === e
         ? g.classList.add("cal-slide-left")
         : "next" === e && g.classList.add("cal-slide-right");
-    const v = 7 * Math.ceil((o + s)/ 7),
+    const v = 7 * Math.ceil((o + s) / 7),
       f = E.map((e) => ({
         start: S(e.fecha_ingreso),
         end: e.fecha_alta ? S(e.fecha_alta) : e.activa ? a : S(e.fecha_ingreso),
@@ -1311,12 +1315,68 @@ document.addEventListener("DOMContentLoaded", async () => {
               '<i class="fa-solid fa-circle-notch fa-spin"></i> Revirtiendo...'),
             (Y.style.display = "none");
           try {
-            const { data: n, error: o } = await e.rpc("revertir_alta", {
-              p_hospitalizacion_id: t,
-            });
-            if (o) throw o;
-            if (!n.ok)
-              throw new Error(n.error || "Error al revertir el alta");
+            const evs = await A(t);
+            const lastEv = evs.length > 0 ? evs[evs.length - 1] : null;
+            const hospObj = E.find((item) => item.id === t);
+
+            const revertirDirecto = async () => {
+              if (
+                lastEv &&
+                ("REFERIDO" === lastEv.tipo_evento || "Alta" === lastEv.tipo_evento)
+              ) {
+                const { error: errDelEv } = await e
+                  .from("historial_eventos")
+                  .delete()
+                  .eq("id", lastEv.id);
+                if (errDelEv) throw errDelEv;
+              }
+              const { error: errUpdHosp } = await e
+                .from("hospitalizaciones")
+                .update({ activa: !0, fecha_alta: null, hora_alta: null })
+                .eq("id", t);
+              if (errUpdHosp) throw errUpdHosp;
+
+              const restantes = (await A(t)) || [];
+              let servicioActual =
+                (hospObj && hospObj.servicio) || (h && h.servicio) || "Medicina";
+              restantes.forEach((evItem) => {
+                if (
+                  evItem.tipo_evento === "Cambio de Servicio" &&
+                  evItem.detalle
+                ) {
+                  servicioActual = evItem.detalle;
+                }
+              });
+
+              const { error: errUpdPac } = await e
+                .from("pacientes")
+                .update({ condicion: "Hospitalizado", servicio: servicioActual })
+                .eq("id", _);
+              if (errUpdPac) throw errUpdPac;
+            };
+
+            if (lastEv && "REFERIDO" === lastEv.tipo_evento) {
+              await revertirDirecto();
+            } else {
+              const { data: n, error: o } = await e.rpc("revertir_alta", {
+                p_hospitalizacion_id: t,
+              });
+              if (o || !n || !n.ok) {
+                await revertirDirecto();
+              }
+            }
+
+            try {
+              const ids = JSON.parse(
+                localStorage.getItem("alta_pacientes_ids") || "[]"
+              );
+              const filtrados = ids.filter((idItem) => idItem !== _);
+              localStorage.setItem(
+                "alta_pacientes_ids",
+                JSON.stringify(filtrados)
+              );
+            } catch (errLs) {}
+
             window.showSystemTooltip &&
               window.showSystemTooltip(
                 "Alta revertida correctamente. El paciente vuelve a estar hospitalizado."
