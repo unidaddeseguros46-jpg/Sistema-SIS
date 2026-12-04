@@ -7,13 +7,11 @@
     <meta name="description" content="Sistema de Gestión Hospitalaria - Hospital San José. Acceso al sistema de registro, seguimiento y consulta de pacientes.">
     <title>Login - Hospital San José</title>
 
-    <style>*{box-sizing:border-box;margin:0;padding:0}img{max-width:100%;height:auto}body,html{width:100%;overflow-x:hidden}body{font-family:system-ui,-apple-system,sans-serif;min-height:100vh;height:auto;background-color:#f8fafc}:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}:focus:not(:focus-visible){outline:none}.login-page{min-height:100vh;width:100%;background:url('img/fondo.webp') center/cover no-repeat scroll;display:flex;justify-content:center;align-items:center;position:relative;padding:20px}.login-page::before{content:"";position:absolute;inset:0;background:rgba(15,23,42,.7);z-index:1}.login-card{position:relative;z-index:2;background:#fff;border-radius:12px;padding:70px 40px 40px;width:100%;max-width:420px;box-shadow:0 10px 25px rgba(0,0,0,.1);margin-top:65px}.logo-circle{position:absolute;top:-65px;left:50%;transform:translateX(-50%);width:130px;height:130px;background:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;box-shadow:0 5px 15px rgba(0,0,0,.1);overflow:hidden;padding:10px}.company-logo{width:100%;height:100%;object-fit:contain}.login-form h1,.login-form h2{margin-bottom:25px;color:#333;font-size:26px;text-align:center;font-weight:600}.form-group{margin-bottom:18px}.form-group label{font-size:14px;color:#555;margin-bottom:8px;display:block;font-weight:500}.form-group input{width:100%;padding:12px 14px;font-size:15px;background:#fff;border:1px solid #cbd5e1;border-radius:4px;outline:0;transition:all .3s;box-sizing:border-box;color:#1e293b}.form-group input:focus{background:#fff;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.3)}.password-wrapper{position:relative;display:flex}.toggle-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:none;background:0 0;cursor:pointer;color:#64748b;font-size:17px;padding:0}.remember-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:8px}.remember{display:flex;align-items:center;gap:8px;font-size:14px;color:#555}.forgot-link{font-size:13px;color:#3b82f6;text-decoration:none;font-weight:500;transition:all .2s}.forgot-link:hover{color:#2563eb;text-decoration:underline}.login-btn{width:100%;padding:14px;font-size:16px;background:#3b82f6;color:#fff;border:none;border-radius:4px;cursor:pointer;position:relative;display:flex;justify-content:center;align-items:center;font-weight:600;transition:all .3s ease;box-shadow:0 4px 6px -1px rgba(59,130,246,.4)}.login-btn:hover:not(:disabled){background:#2563eb;transform:translateY(-2px);box-shadow:0 6px 12px -2px rgba(59,130,246,.5)}.login-btn:active:not(:disabled){transform:translateY(0)}.login-btn:disabled{opacity:.7;cursor:not-allowed;background:#94a3b8;box-shadow:none}.error-msg{color:#8b0000;font-size:14px;margin-top:15px;text-align:center;background:0 0;padding:0;border:none}.error-msg:empty{display:none}.spinner{width:18px;height:18px;border:2px solid transparent;border-top:2px solid #fff;border-radius:50%;position:absolute;animation:spin .6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.hidden{display:none}.fa-icon{width:1em;height:1em;vertical-align:-.125em;fill:currentColor;flex-shrink:0}.fa-icon.chevron-position{position:absolute;right:15px}.login-wrapper{display:flex;justify-content:center;align-items:center;gap:0;width:100%;z-index:2}.main-login-card{width:100%;max-width:420px;flex-shrink:0}#error-msg{color:#ef4444;max-height:0;opacity:0;overflow:hidden;padding:0;margin-top:0;transition:max-height .45s cubic-bezier(.16,1,.3,1),opacity .4s ease,padding .45s cubic-bezier(.16,1,.3,1),margin-top .4s ease}#error-msg.visible{max-height:200px;opacity:1;padding:0;margin-top:15px}#error-msg:empty{display:block}.consulta-overlay{position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.6);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease}    </style>
+    <style>*{box-sizing:border-box;margin:0;padding:0}img{max-width:100%;height:auto}body,html{width:100%;overflow-x:hidden}body{font-family:system-ui,-apple-system,sans-serif;min-height:100vh;height:auto;background-color:#f8fafc}:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}:focus:not(:focus-visible){outline:none}.login-page{min-height:100vh;width:100%;background:url('img/fondo.webp') center/cover no-repeat scroll;display:flex;justify-content:center;align-items:center;position:relative;padding:20px}.login-page::before{content:"";position:absolute;inset:0;background:rgba(15,23,42,.7);z-index:1}.login-card{position:relative;z-index:2;background:#fff;border-radius:12px;padding:70px 40px 40px;width:100%;max-width:420px;box-shadow:0 10px 25px rgba(0,0,0,.1);margin-top:65px}.logo-circle{position:absolute;top:-65px;left:50%;transform:translateX(-50%);width:130px;height:130px;background:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;box-shadow:0 5px 15px rgba(0,0,0,.1);overflow:hidden;padding:10px}.company-logo{width:100%;height:100%;object-fit:contain}.login-form h1,.login-form h2{margin-bottom:25px;color:#333;font-size:26px;text-align:center;font-weight:600}.form-group{margin-bottom:18px}.form-group label{font-size:14px;color:#555;margin-bottom:8px;display:block;font-weight:500}.form-group input{width:100%;padding:12px 14px;font-size:15px;background:#fff;border:1px solid #cbd5e1;border-radius:4px;outline:0;transition:all .3s;box-sizing:border-box;color:#1e293b}.form-group input:focus{background:#fff;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.3)}.password-wrapper{position:relative;display:flex}.toggle-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:none;background:0 0;cursor:pointer;color:#64748b;font-size:17px;padding:0}.remember-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:8px}.remember{display:flex;align-items:center;gap:8px;font-size:14px;color:#555}.forgot-link{font-size:13px;color:#3b82f6;text-decoration:none;font-weight:500;transition:all .2s}.forgot-link:hover{color:#2563eb;text-decoration:underline}.login-btn{width:100%;padding:14px;font-size:16px;background:#3b82f6;color:#fff;border:none;border-radius:4px;cursor:pointer;position:relative;display:flex;justify-content:center;align-items:center;font-weight:600;transition:all .3s ease;box-shadow:0 4px 6px -1px rgba(59,130,246,.4)}.login-btn:hover:not(:disabled){background:#2563eb;transform:translateY(-2px);box-shadow:0 6px 12px -2px rgba(59,130,246,.5)}.login-btn:active:not(:disabled){transform:translateY(0)}.login-btn:disabled{opacity:.7;cursor:not-allowed;background:#94a3b8;box-shadow:none}.error-msg{color:#8b0000;font-size:14px;margin-top:15px;text-align:center;background:0 0;padding:0;border:none}.error-msg:empty{display:none}.spinner{width:18px;height:18px;border:2px solid transparent;border-top:2px solid #fff;border-radius:50%;position:absolute;animation:spin .6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.hidden{display:none}.fa-icon{width:1em;height:1em;vertical-align:-.125em;fill:currentColor;flex-shrink:0}.fa-icon.chevron-position{position:absolute;right:15px}.login-wrapper{display:flex;justify-content:center;align-items:center;gap:0;width:100%;z-index:2}.main-login-card{width:100%;max-width:420px;flex-shrink:0}#error-msg{color:#ef4444;max-height:0;opacity:0;overflow:hidden;padding:0;margin-top:0;transition:max-height .45s cubic-bezier(.16,1,.3,1),opacity .4s ease,padding .45s cubic-bezier(.16,1,.3,1),margin-top .4s ease}#error-msg.visible{max-height:200px;opacity:1;padding:0;margin-top:15px}#error-msg:empty{display:block}    </style>
 
     <link rel="preload" as="style" href="css/login.css">
     <link rel="stylesheet" href="css/login.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="css/login.css"></noscript>
-    <link rel="stylesheet" href="css/calendario-popover.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="css/calendario-popover.css"></noscript>
 </head>
 
 <body>
@@ -22,154 +20,65 @@
         <symbol id="fa-chevron-down" viewBox="0 0 512 512"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></symbol>
         <symbol id="fa-eye" viewBox="0 0 576 512"><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4 142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1 3.3-7.9 3.3-16.7 0-24.6-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zm0 80a144 144 0 1 1 0 288 144 144 0 1 1 0-288z"/></symbol>
         <symbol id="fa-eye-slash" viewBox="0 0 640 512"><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c8.4-19.3 10.6-41.4 4.8-63.3c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zM373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5L373 389.9z"/></symbol>
-        <symbol id="fa-baby" viewBox="0 0 448 512"><path d="M152 88a72 72 0 1 1 144 0A72 72 0 1 1 152 88zM39.7 144.5c13-17.9 38-21.8 55.9-8.8L131.8 162c26.8 19.5 59.1 30 92.2 30s65.4-10.5 92.2-30l36.2-26.4c17.9-13 42.9-9 55.9 8.8s9 42.9-8.8 55.9l-36.2 26.4c-13.6 9.9-28.1 18.2-43.3 25V288H128V251.7c-15.2-6.7-29.7-15.1-43.3-25L48.5 200.3c-17.9-13-21.8-38-8.8-55.9zm89.8 184.8l60.6 53-26 37.2 24.3 24.3c15.6 15.6 15.6 40.9 0 56.6s-40.9 15.6-56.6 0l-48-48C70 438.6 68.1 417 79.2 401.1l50.2-71.8zm128.5 53l60.6-53 50.2 71.8c11.1 15.9 9.2 37.5-4.5 51.2l-48 48c-15.6 15.6-40.9 15.6-56.6 0s-15.6-40.9 0-56.6L284 419.4l-26-37.2z"/></symbol>
-        <symbol id="fa-arrow-left" viewBox="0 0 448 512"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.2 288 416 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-306.7 0L214.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></symbol>
-        <symbol id="fa-magnifying-glass" viewBox="0 0 512 512"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></symbol>
-        <symbol id="fa-chevron-left" viewBox="0 0 320 512"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"/></symbol>
-        <symbol id="fa-chevron-right" viewBox="0 0 320 512"><path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></symbol>
-        <symbol id="fa-calendar" viewBox="0 0 448 512"><path d="M152 24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H64C28.7 64 0 92.7 0 128v16 48V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V192 144 128c0-35.3-28.7-64-64-64H344V24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H152V24zM48 192H400V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16V192z"/></symbol>
     </svg>
     <main class="login-page">
         <div class="login-wrapper" id="login-wrapper">
             <div class="login-card main-login-card">
 
-            <div class="logo-circle">
-                <img src="img/logotipo_transparent.png" alt="Logo de la Empresa" class="company-logo" width="110" height="110" fetchpriority="high">
-            </div>
+                <div class="logo-circle">
+                    <img src="img/logotipo_transparent.png" alt="Logo de la Empresa" class="company-logo" width="110" height="110" fetchpriority="high">
+                </div>
 
-            <form id="login-form" class="login-form">
-                <h1>Iniciar Sesión</h1>
+                <form id="login-form" class="login-form">
+                    <h1>Iniciar Sesión</h1>
 
-                <div class="form-group">
-                    <label for="role">Rol</label>
-                    <div class="custom-select-wrapper filter-dropdown-wrapper" id="custom-filter-role" tabindex="0" role="combobox" aria-haspopup="listbox" aria-expanded="false">
-                        <div class="custom-select-trigger" style="gap:10px;">
-                            <svg class="fa-icon trigger-icon" style="color:#64748b;width:18px"><use href="#fa-user-tag"/></svg>
-                            <span class="custom-select-text"></span>
-                            <svg class="fa-icon chevron-icon" style="color:#94a3b8;font-size:14px;margin-left:auto;"><use href="#fa-chevron-down"/></svg>
+                    <div class="form-group">
+                        <label for="role">Rol</label>
+                        <div class="custom-select-wrapper filter-dropdown-wrapper" id="custom-filter-role" tabindex="0" role="combobox" aria-haspopup="listbox" aria-expanded="false">
+                            <div class="custom-select-trigger" style="gap:10px;">
+                                <svg class="fa-icon trigger-icon" style="color:#64748b;width:18px"><use href="#fa-user-tag"/></svg>
+                                <span class="custom-select-text"></span>
+                                <svg class="fa-icon chevron-icon" style="color:#94a3b8;font-size:14px;margin-left:auto;"><use href="#fa-chevron-down"/></svg>
+                            </div>
+                            <ul class="custom-select-options" role="listbox" id="custom-filter-role-list"></ul>
                         </div>
-                        <ul class="custom-select-options" role="listbox" id="custom-filter-role-list"></ul>
+                        <select id="role" name="role" style="display:none">
+                            <option value="">Seleccione su rol</option>
+                            <option value="Desarrollador">Desarrollador</option>
+                            <option value="Administrador">Administrador</option>
+                            <option value="Usuario General">Usuario General</option>
+                        </select>
                     </div>
-                    <select id="role" name="role" style="display:none">
-                        <option value="">Seleccione su rol</option>
-                        <option value="Desarrollador">Desarrollador</option>
-                        <option value="Administrador">Administrador</option>
-                        <option value="Usuario General">Usuario General</option>
-                    </select>
-                </div>
 
-                <div class="form-group">
-                    <label for="username">Nombre de Usuario</label>
-                    <input type="text" id="username" name="username" required placeholder="Ingrese su Usuario">
-                </div>
-
-                <div class="form-group">
-                    <label for="password">Contraseña</label>
-                    <div class="password-wrapper">
-                        <input type="password" id="password" name="password" required placeholder="Ingrese su Contraseña">
-                        <button type="button" id="toggle-password" class="toggle-btn" title="Mostrar/Ocultar">
-                            <svg class="fa-icon toggle-icon" id="toggle-icon" style="font-size:17px;color:#64748b"><use href="#fa-eye"/></svg>
-                        </button>
+                    <div class="form-group">
+                        <label for="username">Nombre de Usuario</label>
+                        <input type="text" id="username" name="username" required placeholder="Ingrese su Usuario">
                     </div>
-                </div>
 
-                <div class="remember-row">
-                    <div class="remember">
-                        <input type="checkbox" id="remember">
-                        <label for="remember">Recordar datos</label>
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="password" name="password" required placeholder="Ingrese su Contraseña">
+                            <button type="button" id="toggle-password" class="toggle-btn" title="Mostrar/Ocultar">
+                                <svg class="fa-icon toggle-icon" id="toggle-icon" style="font-size:17px;color:#64748b"><use href="#fa-eye"/></svg>
+                            </button>
+                        </div>
                     </div>
-                    <a href="recuperar-password.html" class="forgot-link">¿Olvidaste tu contraseña?</a>
-                </div>
 
-                <button type="submit" id="login-btn" class="login-btn">
-                    <span class="btn-text">Ingresar</span>
-                    <div class="spinner hidden"></div>
-                </button>
-                <p id="error-msg" class="error-msg"></p>
+                    <div class="remember-row">
+                        <div class="remember">
+                            <input type="checkbox" id="remember">
+                            <label for="remember">Recordar datos</label>
+                        </div>
+                        <a href="recuperar-password.html" class="forgot-link">¿Olvidaste tu contraseña?</a>
+                    </div>
 
-                <div class="consulta-link-wrap">
-                    <button type="button" class="consulta-link">
-                        <svg class="fa-icon" style="margin-right:6px;width:14px"><use href="#fa-baby"/></svg> Consultar estado de Recién Nacido
+                    <button type="submit" id="login-btn" class="login-btn">
+                        <span class="btn-text">Ingresar</span>
+                        <div class="spinner hidden"></div>
                     </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div class="consulta-overlay" id="consulta-overlay">
-        <div class="consulta-overlay-content">
-            <h2 class="consulta-overlay-title">
-                Recién Nacidos <span style="color:#3b82f6;">Temporales</span>
-                <button class="consulta-volver-btn" id="consulta-volver-btn">
-                    <svg class="fa-icon" style="margin-right:6px;width:14px"><use href="#fa-arrow-left"/></svg> Volver a Login
-                </button>
-            </h2>
-
-            <div class="consulta-filter-row">
-                <button class="consulta-filter-btn active" data-filter="bebe">Bebé</button>
-                <button class="consulta-filter-btn" data-filter="mama">Mamá</button>
-                <button class="consulta-filter-btn" data-filter="fecha">Fecha de Nacimiento</button>
-            </div>
-
-            <div class="consulta-input-row">
-                <div class="consulta-input-group" data-filter="bebe">
-                    <svg class="fa-icon" style="margin-right:6px;width:14px"><use href="#fa-magnifying-glass"/></svg>
-                    <input type="text" placeholder="Apellidos del bebé..." size="28">
-                </div>
-                <div class="consulta-input-group" data-filter="mama" style="display:none;">
-                    <svg class="fa-icon" style="margin-right:6px;width:14px"><use href="#fa-magnifying-glass"/></svg>
-                    <input type="text" placeholder="Apellidos de la mamá..." size="28">
-                </div>
-                <div class="consulta-input-group consulta-date-group" data-filter="fecha" style="display:none;">
-                    <svg class="fa-icon consulta-date-icon" id="consulta-date-icon" style="margin-right:6px;width:14px;color:#64748b"><use href="#fa-calendar"/></svg>
-                    <input type="text" id="consulta-fecha-input" placeholder="dd/mm/aaaa" size="22" autocomplete="off">
-                </div>
-                <div class="cr-date-popover" id="consulta-date-popover">
-                    <div class="cal-filters">
-                        <div class="filter-group">
-                            <label>Mes</label>
-                            <select class="filter-select" id="consulta-cal-month"></select>
-                        </div>
-                        <div class="filter-group">
-                            <label>Año</label>
-                            <select class="filter-select" id="consulta-cal-year"></select>
-                        </div>
-                        <button class="cal-today-btn" id="consulta-cal-month-search">Buscar este mes</button>
-                    </div>
-                    <div class="cal-header">
-                        <button class="cal-nav-btn" id="consulta-cal-prev"><svg class="fa-icon" style="width:12px"><use href="#fa-chevron-left"/></svg></button>
-                        <span class="cal-title" id="consulta-cal-title">Mes Año</span>
-                        <button class="cal-nav-btn" id="consulta-cal-next"><svg class="fa-icon" style="width:12px"><use href="#fa-chevron-right"/></svg></button>
-                        <button class="cal-today-btn" id="consulta-cal-today">Hoy</button>
-                    </div>
-                    <div class="cal-weekdays">
-                        <span>D</span><span>L</span><span>M</span><span>MI</span><span>J</span><span>V</span><span>S</span>
-                    </div>
-                    <div class="cal-days-grid" id="consulta-cal-grid"></div>
-                </div>
-                <div class="consulta-actions">
-                    <button class="consulta-action-btn buscar">Buscar</button>
-                    <button class="consulta-action-btn limpiar">Limpiar</button>
-                </div>
-            </div>
-
-            <div class="consulta-results" id="consulta-results">
-                <div class="consulta-results-empty" id="consulta-results-placeholder">
-                    Ingresa apellidos del bebé o de la mamá
-                </div>
-                <table id="consulta-results-table" style="display:none;">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Bebé</th>
-                            <th>Mamá</th>
-                            <th>Fecha Nac.</th>
-                            <th>Estado</th>
-                            <th>Establecimiento</th>
-                        </tr>
-                    </thead>
-                    <tbody id="consulta-results-body"></tbody>
-                </table>
+                    <p id="error-msg" class="error-msg"></p>
+                </form>
             </div>
         </div>
     </main>
@@ -187,8 +96,9 @@
             });
         });
     </script>
-    <script src="js/calendario-popover.js" defer></script>
     <script src="js/login.js" defer></script>
+    <script src="js/temas-festivos.js"></script>
+
 </body>
 
 </html>
