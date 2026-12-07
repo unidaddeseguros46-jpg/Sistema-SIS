@@ -16,7 +16,7 @@
           u=document.getElementById("rn-guardar-spinner"),
           cmdBar=document.querySelector(".rn-commands");
 
-    let g=[],y=null,_=null,E=!1,f=!1,v=1,h=0;
+    let g=[],y=null,_=null,E=!1,f=!1,v=1,h=0,isFetching=!1,autoTimer=null;
 
     // Verificar sesión activa
     const {data:{session:authSession}}=await supabaseClient.auth.getSession();
@@ -71,44 +71,69 @@
         return query;
     };
 
-    const x=async(dir="first")=>{
-        c.style.display="block";
-        document.getElementById("rn-table").style.display="none";
-        const search=(o.value||"").trim(),est=a.value,hosp=getHospVal();
-        let q=supabaseClient.from("recien_nacidos_temporales").select("*").limit(21);
-        "next"===dir&&y?(q=q.lt("creado_en",y).order("creado_en",{ascending:!1}),v++):
-        "prev"===dir&&_?(q=q.gt("creado_en",_).order("creado_en",{ascending:!0}),v--):
-        q=q.order("creado_en",{ascending:!1});
-        q=B(q,search,est,hosp);
+    const x=async(dir="first",silent=!1)=>{
+        if(isFetching)return;
+        isFetching=!0;
+        try{
+            if(!silent){
+                c.style.display="block";
+                document.getElementById("rn-table").style.display="none";
+            }
+            const search=(o.value||"").trim(),est=a.value,hosp=getHospVal();
+            let q=supabaseClient.from("recien_nacidos_temporales").select("*").limit(21);
+            "next"===dir&&y?(q=q.lt("creado_en",y).order("creado_en",{ascending:!1}),v++):
+            "prev"===dir&&_?(q=q.gt("creado_en",_).order("creado_en",{ascending:!0}),v--):
+            "refresh"===dir&&v>1&&_?(q=q.lte("creado_en",_).order("creado_en",{ascending:!1})):
+            q=q.order("creado_en",{ascending:!1});
+            q=B(q,search,est,hosp);
 
-        const {data:rows,error:err}=await q;
-        c.style.display="none";
-        document.getElementById("rn-table").style.display="";
-        if(err){
-            console.error("[RN] Error al cargar:",err.message);
-            n.innerHTML='<tr><td colspan="10" style="text-align:center; padding:30px; color:#ef4444;">Error al cargar registros</td></tr>';
-            return;
+            const {data:rows,error:err}=await q;
+            if(!silent){
+                c.style.display="none";
+                document.getElementById("rn-table").style.display="";
+            }
+            if(err){
+                console.error("[RN] Error al cargar:",err.message);
+                silent||(n.innerHTML='<tr><td colspan="10" style="text-align:center; padding:30px; color:#ef4444;">Error al cargar registros</td></tr>');
+                return;
+            }
+            let list=rows||[];
+            "prev"===dir&&list.reverse();
+            const pageRows=list.length>20?list.slice(0,20):list;
+            g=pageRows;
+            if(pageRows.length>0){
+                y=pageRows[pageRows.length-1].creado_en;
+                _=pageRows[0].creado_en;
+                let qPrev=supabaseClient.from("recien_nacidos_temporales").select("*",{count:"exact",head:!0}).gt("creado_en",_);
+                qPrev=B(qPrev,search,est,hosp);
+                const {count:cPrev}=await qPrev;f=(cPrev||0)>0;
+                let qNext=supabaseClient.from("recien_nacidos_temporales").select("*",{count:"exact",head:!0}).lt("creado_en",y);
+                qNext=B(qNext,search,est,hosp);
+                const {count:cNext}=await qNext;E=(cNext||0)>0;
+            }else{E=!1;f=!1;}
+
+            let qCount=supabaseClient.from("recien_nacidos_temporales").select("*",{count:"exact",head:!0});
+            qCount=B(qCount,search,est,hosp);
+            const {count:totalCount,error:cntErr}=await qCount;
+            cntErr||(h=totalCount||0);
+            T();
+        }finally{
+            isFetching=!1;
         }
-        let list=rows||[];
-        "prev"===dir&&list.reverse();
-        const pageRows=list.length>20?list.slice(0,20):list;
-        g=pageRows;
-        if(pageRows.length>0){
-            y=pageRows[pageRows.length-1].creado_en;
-            _=pageRows[0].creado_en;
-            let qPrev=supabaseClient.from("recien_nacidos_temporales").select("*",{count:"exact",head:!0}).gt("creado_en",_);
-            qPrev=B(qPrev,search,est,hosp);
-            const {count:cPrev}=await qPrev;f=(cPrev||0)>0;
-            let qNext=supabaseClient.from("recien_nacidos_temporales").select("*",{count:"exact",head:!0}).lt("creado_en",y);
-            qNext=B(qNext,search,est,hosp);
-            const {count:cNext}=await qNext;E=(cNext||0)>0;
-        }else{E=!1;f=!1;}
+    };
 
-        let qCount=supabaseClient.from("recien_nacidos_temporales").select("*",{count:"exact",head:!0});
-        qCount=B(qCount,search,est,hosp);
-        const {count:totalCount,error:cntErr}=await qCount;
-        cntErr||(h=totalCount||0);
-        T();
+    const startAutoRefresh=()=>{
+        if(autoTimer)clearInterval(autoTimer);
+        autoTimer=setInterval(()=>{
+            if(document.hidden||isFetching)return;
+            if("none"!==t.style.display||"none"===e.style.display)return;
+            const detOv=document.getElementById("rn-detalle-overlay");
+            if(detOv&&"none"!==detOv.style.display)return;
+            if(document.querySelector(".import-overlay"))return;
+            const revOv=document.getElementById("rn-revisor-overlay");
+            if(revOv&&"none"!==revOv.style.display)return;
+            x("refresh",!0);
+        },12000);
     };
 
     const renderHospBadge=row=>{
@@ -445,6 +470,7 @@
             revBannerDni.textContent=`DNI ${rev.dni}`;
             revBanner.style.display="flex";
             x();
+            startAutoRefresh();
         };
 
         const checkDni=async dni=>{
@@ -542,5 +568,6 @@
         else openRevisorGate();
     }else{
         x();
+        startAutoRefresh();
     }
 });
