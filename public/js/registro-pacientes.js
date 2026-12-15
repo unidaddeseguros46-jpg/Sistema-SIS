@@ -110,10 +110,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         dvGroup.style.display = tipo === 'DNI' ? 'block' : 'none';
 
+        const btnFnacEl = document.getElementById('btn-obtener-fnac');
+        const esFallecido = (form?.dataset?.originalCondicion || '').toUpperCase() === 'FALLECIDO';
+        if (btnFnacEl) {
+            btnFnacEl.style.display = (!esFallecido && tipo === 'DNI') ? 'flex' : 'none';
+        }
+
         inputDni.focus();
 
         const dniValue = getRawDni();
-        if (tipo === 'DNI_TEMPORAL' && dniValue) {
+        const editandoId = document.getElementById('paciente-id')?.value;
+        if (tipo === 'DNI_TEMPORAL' && dniValue && !editandoId) {
             tryAutoFillTemporal(dniValue);
         }
     };
@@ -157,8 +164,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const validateForm = () => {
 
-        if (document.getElementById('paciente-id').value) return true;
-
         const missing = [];
         const isDni = (tipoDocumento?.value || 'DNI') === 'DNI';
 
@@ -186,8 +191,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         const fechaNac = document.getElementById('paciente-fecha-nac');
-        if (!fechaNac.value.trim()) {
+        const fnacTxt = fechaNac.value.trim();
+        if (!fnacTxt) {
             missing.push({ el: fechaNac, msg: 'La Fecha de Nacimiento es obligatoria' });
+        } else if (!/^\d{2}\/\d{2}\/\d{4}$/.test(fnacTxt)) {
+            missing.push({ el: fechaNac, msg: 'La Fecha de Nacimiento debe tener formato dd/mm/aaaa' });
+        } else {
+            const [fd, fm, fy] = fnacTxt.split('/').map(Number);
+            const dt = new Date(fy, fm - 1, fd);
+            const hoyPeru = getPeruDate();
+            hoyPeru.setHours(23, 59, 59, 999);
+            if (dt.getFullYear() !== fy || dt.getMonth() !== fm - 1 || dt.getDate() !== fd || dt > hoyPeru) {
+                missing.push({ el: fechaNac, msg: 'La Fecha de Nacimiento no es válida' });
+            }
         }
 
         if (!isModal) {
@@ -609,27 +625,41 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const openEditForm = async (p) => {
         form.reset();
+        const isFallecido = !!(p.condicion && p.condicion.toUpperCase() === 'FALLECIDO');
+        form.dataset.originalCondicion = p.condicion || '';
+
         document.getElementById('paciente-id').value = p.id;
-        document.getElementById('btn-obtener-fnac').style.display = 'none';
-
-        document.getElementById('paciente-dni').disabled = true;
-
         if (fieldHc) fieldHc.style.display = '';
         if (fieldCondicion) fieldCondicion.style.display = '';
 
-        if (p.tipo_documento && tipoDocumento) {
-            tipoDocumento.value = p.tipo_documento;
-            handleTipoDocumentoChange();
-            if (tipoDocumento.customDropdownUpdate) tipoDocumento.customDropdownUpdate();
+        const formTitle = document.getElementById('form-welcome-title');
+        if (formTitle) {
+            formTitle.innerHTML = '<span class="welcome-dark">CORREGIR DATOS DE</span> <span class="welcome-celeste">PACIENTE</span>';
         }
-        document.getElementById('paciente-dni').value = p.dni;
-        document.getElementById('paciente-hc').value = p.historia_clinica;
+
+        if (tipoDocumento) {
+            tipoDocumento.value = p.tipo_documento || 'DNI';
+            handleTipoDocumentoChange();
+        }
+        document.getElementById('paciente-dni').value = p.dni || '';
+        document.getElementById('paciente-hc').value = p.historia_clinica || '';
 
         if (p.fecha_nacimiento) {
             const parts = p.fecha_nacimiento.split('-');
-            fnacInput.value = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : p.fecha_nacimiento;
+            if (parts.length === 3) {
+                fnacInput.value = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                fnacSelectedDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                fnacCal.setSelected(fnacSelectedDate);
+                fnacCal.setView(fnacSelectedDate.getFullYear(), fnacSelectedDate.getMonth());
+            } else {
+                fnacInput.value = p.fecha_nacimiento;
+                fnacSelectedDate = null;
+                fnacCal.setSelected(null);
+            }
         } else {
             fnacInput.value = '';
+            fnacSelectedDate = null;
+            fnacCal.setSelected(null);
         }
 
         document.getElementById('paciente-apellidos').value = p.apellidos || '';
@@ -639,23 +669,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         setSelectValueCaseInsensitive(selectSeguro, p.tipo_seguro);
         if (selectSeguro) {
             selectSeguro.dispatchEvent(new Event('change'));
-            if (selectSeguro.customDropdownUpdate) selectSeguro.customDropdownUpdate();
         }
 
         const servEl = document.getElementById('paciente-servicio');
         setSelectValueCaseInsensitive(servEl, p.servicio);
-        if (servEl.customDropdownUpdate) servEl.customDropdownUpdate();
 
         const condEl = document.getElementById('paciente-condicion');
         setSelectValueCaseInsensitive(condEl, p.condicion);
-        if (condEl.customDropdownUpdate) condEl.customDropdownUpdate();
 
-        const isOtros = p.tipo_seguro && p.tipo_seguro.toUpperCase() === 'OTROS';
+        const segUpper = (p.tipo_seguro || '').toUpperCase();
+        const isOtros = segUpper === 'OTROS' || segUpper === 'OTROS TIPOS';
         if (isOtros) {
+            grupoOtros.style.display = 'flex';
             inputOtros.value = p.seguro_otros || '';
             inputOtros.required = true;
         } else {
             grupoOtros.style.display = 'none';
+            inputOtros.value = '';
             inputOtros.required = false;
         }
 
@@ -675,39 +705,43 @@ document.addEventListener('DOMContentLoaded', async () => {
             resetFiState();
         }
 
-        const isFallecido = p.condicion && p.condicion.toUpperCase() === 'FALLECIDO';
-        form.dataset.originalCondicion = p.condicion || '';
-
         if (isFallecido) {
             btnGuardar.style.display = 'none';
-            if(window.showSystemTooltip) window.showSystemTooltip('Edición bloqueada: Paciente fallecido', true);
+            document.getElementById('btn-obtener-fnac').style.display = 'none';
+            document.getElementById('paciente-dni').disabled = true;
+            document.getElementById('paciente-hc').disabled = true;
+            document.getElementById('paciente-fecha-nac').disabled = true;
+            document.getElementById('paciente-apellidos').disabled = true;
+            document.getElementById('paciente-nombres').disabled = true;
+            document.getElementById('paciente-codigo-ver').disabled = true;
+            if (tipoDocumento) tipoDocumento.disabled = true;
+            selectSeguro.disabled = true;
+            servEl.disabled = true;
+            condEl.disabled = true;
+            inputOtros.disabled = true;
+            if (window.showSystemTooltip) window.showSystemTooltip('Edición bloqueada: Paciente fallecido', true);
         } else {
             btnGuardar.style.display = 'flex';
-            document.getElementById('paciente-dni').disabled = true;
-            if (tipoDocumento) tipoDocumento.disabled = true;
+            textGuardar.textContent = 'Guardar Cambios';
+            document.getElementById('btn-obtener-fnac').style.display = (tipoDocumento?.value || 'DNI') === 'DNI' ? 'flex' : 'none';
 
-            const disableIfFilled = (el) => {
-                if (!el) return;
-                const isFilled = !!(el.value && el.value.toString().trim());
-                el.disabled = isFilled;
-            };
-
-            disableIfFilled(document.getElementById('paciente-hc'));
-            disableIfFilled(document.getElementById('paciente-fecha-nac'));
-            disableIfFilled(document.getElementById('paciente-apellidos'));
-            disableIfFilled(document.getElementById('paciente-nombres'));
-            disableIfFilled(document.getElementById('paciente-codigo-ver'));
-
-            selectSeguro.disabled = !!(selectSeguro.value && selectSeguro.value.toString().trim());
-            servEl.disabled = !!(servEl.value && servEl.value.toString().trim() && servEl.value !== 'Seleccione Servicio');
+            document.getElementById('paciente-dni').disabled = false;
+            document.getElementById('paciente-hc').disabled = false;
+            document.getElementById('paciente-fecha-nac').disabled = false;
+            document.getElementById('paciente-apellidos').disabled = false;
+            document.getElementById('paciente-nombres').disabled = false;
+            document.getElementById('paciente-codigo-ver').disabled = false;
+            if (tipoDocumento) tipoDocumento.disabled = false;
+            selectSeguro.disabled = false;
+            servEl.disabled = false;
+            inputOtros.disabled = false;
             condEl.disabled = true;
-            inputOtros.disabled = !!(inputOtros.value && inputOtros.value.toString().trim());
-
-            if (selectSeguro.customDropdownUpdate) selectSeguro.customDropdownUpdate();
-            if (servEl.customDropdownUpdate) servEl.customDropdownUpdate();
-            if (condEl.customDropdownUpdate) condEl.customDropdownUpdate();
-            if (tipoDocumento && tipoDocumento.customDropdownUpdate) tipoDocumento.customDropdownUpdate();
         }
+
+        if (selectSeguro.customDropdownUpdate) selectSeguro.customDropdownUpdate();
+        if (servEl.customDropdownUpdate) servEl.customDropdownUpdate();
+        if (condEl.customDropdownUpdate) condEl.customDropdownUpdate();
+        if (tipoDocumento && tipoDocumento.customDropdownUpdate) tipoDocumento.customDropdownUpdate();
 
         viewLista.style.display = 'none';
         moduleCommands.style.display = 'none';
@@ -881,7 +915,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         } else if (tipo === 'DNI_TEMPORAL') {
             removeDniExistsTooltip();
-            if (dniValue) {
+            if (dniValue && !document.getElementById('paciente-id').value) {
                 clearTimeout(temporalDebounceTimer);
                 temporalDebounceTimer = setTimeout(() => {
                     tryAutoFillTemporal(dniValue);
@@ -1037,7 +1071,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         form.reset();
         form.dataset.originalCondicion = '';
         document.getElementById('paciente-id').value = '';
+        btnGuardar.style.display = 'flex';
+        textGuardar.textContent = 'Guardar';
         document.getElementById('btn-obtener-fnac').style.display = 'flex';
+        const formTitle = document.getElementById('form-welcome-title');
+        if (formTitle) {
+            formTitle.innerHTML = '<span class="welcome-dark">REGISTRO DE</span> <span class="welcome-celeste">NUEVOS PACIENTES</span>';
+        }
 
         fnacInput.value = '';
         fnacSelectedDate = null;
@@ -1096,7 +1136,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     selectSeguro.addEventListener('change', (e) => {
-        if (e.target.value === 'Otros') {
+        const valUp = (e.target.value || '').toUpperCase();
+        if (valUp === 'OTROS' || valUp === 'OTROS TIPOS') {
             grupoOtros.style.display = 'flex';
             inputOtros.required = true;
         } else {
@@ -1116,8 +1157,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const fmtDate = (d) => d ? `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}` : '';
 
     let fiSelectedDate = null;
+    let fiLoadedFromDB = false;
 
     function resetFiState() {
+        fiLoadedFromDB = false;
         fiSelectedDate = null;
         fechaIngresoData.value = '';
         horaIngresoData.value = '';
@@ -1136,6 +1179,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function setFiStateFromDB(dateStr, timeStr) {
         if (!dateStr) { resetFiState(); return; }
+        fiLoadedFromDB = true;
         const parts = dateStr.split('-');
         fiSelectedDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
         fechaIngresoData.value = dateStr;
@@ -1275,8 +1319,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     var getFieldError = function (el) {
 
-        if (document.getElementById('paciente-id').value) return null;
-
         var id = el.id || '';
 
         if (id.indexOf('custom-') === 0 && el.classList && el.classList.contains('filter-dropdown-wrapper')) {
@@ -1382,32 +1424,35 @@ document.addEventListener('DOMContentLoaded', async () => {
         spinnerGuardar.style.display = 'inline-block';
 
         const objectId = document.getElementById('paciente-id').value;
+        const tipoDocActual = tipoDocumento?.value || 'DNI';
+        const segUp = (selectSeguro.value || '').toUpperCase();
+        const esOtrosSeg = segUp === 'OTROS' || segUp === 'OTROS TIPOS';
+
+        const fnacVal = fnacInput.value.trim();
+        const fnacFinal = (fnacVal && fnacVal.length === 10) ? parseDisplayToISO(fnacVal) : fnacVal;
 
         const payload = {
+            tipo_documento: tipoDocActual,
+            dni: getRawDni(),
+            fecha_nacimiento: fnacFinal || null,
+            apellidos: normalizeText(document.getElementById('paciente-apellidos').value.trim()),
+            nombres: normalizeText(document.getElementById('paciente-nombres').value.trim()),
+            codigo_verificacion: tipoDocActual === 'DNI' ? (document.getElementById('paciente-codigo-ver').value.trim() || null) : null,
             tipo_seguro: selectSeguro.value,
-            seguro_otros: selectSeguro.value === 'Otros' ? inputOtros.value.trim() : null,
-            servicio: document.getElementById('paciente-servicio').value.trim() || null,
-            condicion: isModal ? 'Hospitalizado' : document.getElementById('paciente-condicion').value,
-            creado_por: userId,
-            tipo_documento: tipoDocumento?.value || 'DNI'
+            seguro_otros: esOtrosSeg ? (inputOtros.value.trim() || null) : null,
+            servicio: document.getElementById('paciente-servicio').value.trim() || null
         };
 
         const hcVal = document.getElementById('paciente-hc').value.trim();
-        if (hcVal) payload.historia_clinica = hcVal;
+        if (hcVal) {
+            payload.historia_clinica = hcVal;
+        } else if (objectId && !isModal) {
+            payload.historia_clinica = null;
+        }
 
         if (!objectId) {
-            payload.dni = getRawDni();
-
-            const fnacVal = fnacInput.value.trim();
-            if (fnacVal && fnacVal.length === 10) {
-                payload.fecha_nacimiento = parseDisplayToISO(fnacVal);
-            } else {
-                payload.fecha_nacimiento = fnacVal;
-            }
-
-            payload.apellidos = normalizeText(document.getElementById('paciente-apellidos').value.trim());
-            payload.nombres = normalizeText(document.getElementById('paciente-nombres').value.trim());
-            payload.codigo_verificacion = document.getElementById('paciente-codigo-ver').value.trim() || null;
+            payload.condicion = isModal ? 'Hospitalizado' : document.getElementById('paciente-condicion').value;
+            payload.creado_por = userId;
         }
 
         try {
@@ -1423,14 +1468,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             if (errorResp) {
-                if (errorResp.code === '23505') throw new Error("El DNI ingresado ya existe en el sistema.");
+                if (errorResp.code === '23505') throw new Error("El documento ingresado ya existe en otro paciente.");
+                if (errorResp.code === '42501') throw new Error("Tu usuario no tiene permisos (RLS) para actualizar este registro en Supabase.");
                 throw errorResp;
             }
 
             const finalPacienteId = newPacienteId || objectId;
             const fechaIng = fechaIngresoData.value;
             const horaIng = horaIngresoData.value;
-            if (finalPacienteId && fechaIng) {
+            if (finalPacienteId && fechaIng && !fiLoadedFromDB) {
                 try {
                     const { data: hospExistentes } = await client
                         .from('hospitalizaciones')
@@ -1477,12 +1523,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             resetPagination();
             await loadPacientes();
 
+            removeDniExistsTooltip();
             viewForm.style.display = 'none';
             viewLista.style.display = 'block';
             moduleCommands.style.display = 'flex';
             if (dashboardLegends) dashboardLegends.style.display = 'block';
+            const headerBack = document.getElementById('btn-header-back');
+            if (headerBack) headerBack.style.display = 'none';
 
-            const msgSuccess = objectId ? 'Paciente Actualizado Exitosamente' : 'Paciente Guardado Exitosamente';
+            const msgSuccess = objectId ? 'Datos del Paciente Actualizados Exitosamente' : 'Paciente Guardado Exitosamente';
             if(window.showSystemTooltip) window.showSystemTooltip(msgSuccess);
 
         } catch (err) {
@@ -1490,7 +1539,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         } finally {
 
             btnGuardar.disabled = false;
-            textGuardar.textContent = 'Guardar';
+            textGuardar.textContent = document.getElementById('paciente-id').value ? 'Guardar Cambios' : 'Guardar';
             spinnerGuardar.style.display = 'none';
         }
     });
