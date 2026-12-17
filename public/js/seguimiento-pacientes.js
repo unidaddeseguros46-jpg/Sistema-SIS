@@ -1,4 +1,4 @@
-﻿// =========================================================================
+// =========================================================================
 // UNIDAD DE SEGUROS - SISTEMA HOSPITALARIO
 // Archivo: public/js/seguimiento-pacientes.js
 // =========================================================================
@@ -167,6 +167,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       aEssalud.onmouseleave = () => { aEssalud.style.background = "#2563eb"; };
 
       parent.insertBefore(aEssalud, btnLimpiar);
+
+      if (!document.getElementById("btn-altas-locales-top")) {
+        const btnAltas = document.createElement("button");
+        btnAltas.type = "button";
+        btnAltas.id = "btn-altas-locales-top";
+        btnAltas.style.cssText =
+          "display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;background:#f8fafc;color:#475569;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all 0.2s;white-space:nowrap;";
+        btnAltas.innerHTML = `<i class="fa-solid fa-bell" style="font-size:12px;"></i> <span>Altas SIS Local</span> <span id="badge-altas-locales" style="display:none;background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;">0</span>`;
+        parent.insertBefore(btnAltas, btnLimpiar);
+      }
     }
   };
   insertarBotonEsSalud();
@@ -862,10 +872,166 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (e) {}
   };
 
+  // =========================================================================
+  // 🔔 ALTAS DETECTADAS EN SIS LOCAL -> CONFIRMACIÓN 1 CLIC (OPCIÓN B)
+  // =========================================================================
+  let altasLocalesPendientes = [];
+
+  const cargarConteoAltasLocales = async () => {
+    const btn = document.getElementById("btn-altas-locales-top");
+    const badge = document.getElementById("badge-altas-locales");
+    if (!btn || !badge) return;
+    try {
+      const { data, error } = await supabase
+        .from("altas_locales_pendientes")
+        .select("*")
+        .eq("estado", "PENDIENTE")
+        .order("fecha_alta", { ascending: false })
+        .limit(100);
+      if (error) return;
+      altasLocalesPendientes = data || [];
+      const n = altasLocalesPendientes.length;
+      badge.textContent = String(n);
+      badge.style.display = n > 0 ? "inline-block" : "none";
+      if (n > 0) {
+        btn.style.background = "#fffbeb";
+        btn.style.color = "#b45309";
+        btn.style.borderColor = "#f59e0b";
+      } else {
+        btn.style.background = "#f8fafc";
+        btn.style.color = "#475569";
+        btn.style.borderColor = "#cbd5e1";
+      }
+    } catch (e) {}
+  };
+
+  const abrirModalAltasLocales = async () => {
+    await cargarConteoAltasLocales();
+    let modal = document.getElementById("modal-altas-locales");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "modal-altas-locales";
+      modal.style.cssText =
+        "position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.65);backdrop-filter:blur(3px);padding:16px;";
+      modal.onclick = (ev) => { if (ev.target === modal) modal.remove(); };
+      document.body.appendChild(modal);
+    }
+
+    const filasHtml = altasLocalesPendientes.length === 0
+      ? `<tr><td colspan="6" style="text-align:center;padding:30px;color:#64748b;">No hay altas pendientes desde SIS Local.</td></tr>`
+      : altasLocalesPendientes.map((r) => `
+          <tr style="border-bottom:1px solid #f1f5f9;">
+            <td style="padding:10px 12px;font-family:monospace;font-weight:700;">${r.dni}</td>
+            <td style="padding:10px 12px;">
+              <div style="font-weight:700;color:#0f172a;">${r.apellidos_nombres || "-"}</div>
+              <div style="font-size:11px;color:#64748b;">HC: ${r.nro_hc || "—"} · FUA: ${r.nro_fua || "S/N"}</div>
+            </td>
+            <td style="padding:10px 12px;font-size:12px;">${r.servicio_local || "-"}</td>
+            <td style="padding:10px 12px;font-family:monospace;font-weight:700;color:#047857;">${formatDateDisplay(r.fecha_alta)}</td>
+            <td style="padding:10px 12px;text-align:center;white-space:nowrap;">
+              <button type="button" class="btn-confirmar-alta-local" data-id="${r.id}" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;">
+                <i class="fa-solid fa-check"></i> Confirmar Alta
+              </button>
+              <button type="button" class="btn-descartar-alta-local" data-id="${r.id}" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer;">
+                Descartar
+              </button>
+            </td>
+            <td style="padding:10px 12px;text-align:center;">
+              <a href="detalle-paciente.html?id=${r.paciente_web_id}" style="font-size:12px;color:#2563eb;font-weight:600;text-decoration:none;">Ver ficha</a>
+            </td>
+          </tr>
+        `).join("");
+
+    modal.innerHTML = `
+      <div style="background:#fff;border-radius:16px;max-width:920px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 50px -12px rgba(0,0,0,0.3);overflow:hidden;">
+        <div style="padding:14px 20px;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <i class="fa-solid fa-bell" style="color:#fbbf24;"></i>
+            <span style="font-size:14px;font-weight:700;">Altas registradas en SIS Local (Pendientes de confirmar en Piso)</span>
+          </div>
+          <button type="button" onclick="document.getElementById('modal-altas-locales').remove()" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <div style="overflow:auto;flex:1;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
+            <thead style="background:#f8fafc;color:#475569;font-size:11px;text-transform:uppercase;border-bottom:1px solid #e2e8f0;">
+              <tr>
+                <th style="padding:10px 12px;">Documento</th>
+                <th style="padding:10px 12px;">Paciente / HC / FUA</th>
+                <th style="padding:10px 12px;">Servicio Local</th>
+                <th style="padding:10px 12px;">Fecha Alta</th>
+                <th style="padding:10px 12px;text-align:center;">Confirmar (1 clic)</th>
+                <th style="padding:10px 12px;text-align:center;">Ficha</th>
+              </tr>
+            </thead>
+            <tbody>${filasHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    modal.querySelectorAll(".btn-confirmar-alta-local").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const idPend = b.dataset.id;
+        const item = altasLocalesPendientes.find((x) => String(x.id) === String(idPend));
+        if (!item) return;
+        b.disabled = true;
+        b.textContent = "Confirmando...";
+        try {
+          const { error: errEv } = await supabase.from("historial_eventos").insert([{
+            paciente_id: item.paciente_web_id,
+            hospitalizacion_id: item.hospitalizacion_web_id,
+            tipo_evento: "Alta",
+            fecha_evento: item.fecha_alta,
+            detalle: `Alta confirmada desde SIS Local (FUA: ${item.nro_fua || "S/N"} · Reg: ${item.nro_registro || "-"})`,
+            registrado_por: userId
+          }]);
+          if (errEv) throw errEv;
+
+          await supabase
+            .from("altas_locales_pendientes")
+            .update({ estado: "CONFIRMADA", confirmado_por: userId, actualizado_en: new Date().toISOString() })
+            .eq("id", item.id);
+
+          const today = getLimaDate().toISOString().split("T")[0];
+          await supabase.from("checks_diarios").delete()
+            .eq("paciente_id", item.paciente_web_id).eq("usuario_id", userId).eq("fecha_check", today);
+          selectedPatientsMap.delete(item.paciente_web_id);
+          updateSelectedCounter();
+
+          showToast(`Alta confirmada: ${item.apellidos_nombres}`);
+          await abrirModalAltasLocales();
+          await searchPatients();
+        } catch (err) {
+          showToast("Error confirmando alta: " + (err.message || err), true);
+          b.disabled = false;
+          b.innerHTML = `<i class="fa-solid fa-check"></i> Confirmar Alta`;
+        }
+      });
+    });
+
+    modal.querySelectorAll(".btn-descartar-alta-local").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const idPend = b.dataset.id;
+        await supabase
+          .from("altas_locales_pendientes")
+          .update({ estado: "DESCARTADA", confirmado_por: userId, actualizado_en: new Date().toISOString() })
+          .eq("id", idPend);
+        await abrirModalAltasLocales();
+      });
+    });
+  };
+
+  const btnAltasLocales = document.getElementById("btn-altas-locales-top");
+  if (btnAltasLocales) {
+    btnAltasLocales.addEventListener("click", abrirModalAltasLocales);
+  }
+
   // Inicialización
   await loadChecksDiarios();
   await cleanAltaPacientesChecks();
   updateSelectedCounter();
+  await cargarConteoAltasLocales();
+  setInterval(cargarConteoAltasLocales, 20000);
   await searchPatients();
 
   window.addEventListener("pageshow", async (e) => {
@@ -873,6 +1039,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       await loadChecksDiarios();
       await cleanAltaPacientesChecks();
       updateSelectedCounter();
+      await cargarConteoAltasLocales();
       await searchPatients();
     }
   });
