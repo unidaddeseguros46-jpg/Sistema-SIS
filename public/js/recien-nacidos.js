@@ -1,4 +1,4 @@
-﻿document.addEventListener("DOMContentLoaded",async()=>{
+document.addEventListener("DOMContentLoaded",async()=>{
     const e=document.getElementById("rn-view-lista"),
           t=document.getElementById("rn-view-form"),
           n=document.getElementById("rn-tbody"),
@@ -218,7 +218,7 @@
             const revOv=document.getElementById("rn-revisor-overlay");
             if(revOv&&"none"!==revOv.style.display)return;
             x("refresh",!0);
-        },12000);
+        },300000);
     };
 
     const renderHospBadge=(row,search)=>{
