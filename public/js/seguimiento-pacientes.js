@@ -1031,7 +1031,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   await cleanAltaPacientesChecks();
   updateSelectedCounter();
   await cargarConteoAltasLocales();
-  setInterval(cargarConteoAltasLocales, 20000);
+  setInterval(() => { if (!document.hidden) cargarConteoAltasLocales(); }, 300000);
   await searchPatients();
 
   window.addEventListener("pageshow", async (e) => {
